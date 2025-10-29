@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chave Dicotômica Interativa - Insetos</title>
+    <!-- Carrega o Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Importa a fonte Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Define a fonte Inter como padrão */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0fdf4; /* Fundo verde bem claro */
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <main class="bg-white w-full max-w-2xl rounded-2xl shadow-xl p-6 md:p-10 transition-all duration-300">
+
+        <!-- Cabeçalho -->
+        <header class="text-center mb-6 pb-4 border-b border-gray-200">
+            <h1 class="text-3xl font-bold text-green-800">Chave de Identificação de Insetos</h1>
+            <p id="header-subtitle" class="text-gray-600 mt-2">Siga as etapas para identificar o inseto.</p>
+        </header>
+
+        <!-- Container do Menu Principal -->
+        <section id="menu-container" class="space-y-4">
+            <h2 class="text-xl font-semibold text-gray-800 text-center">Menu Principal</h2>
+            <div class="flex flex-col gap-3">
+                <button onclick="startKey('order')" class="w-full text-left p-4 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-all duration-200 shadow-sm">
+                    1. Identificar a <strong>Ordem</strong>
+                    <span class="block text-sm opacity-90">Começar do zero para descobrir a Ordem (ex: Diptera, Coleoptera).</span>
+                </button>
+                
+                <h3 class="text-lg font-semibold text-gray-700 pt-4">2. Identificar a <strong>Família</strong> (se já sabe a Ordem)</h3>
+                
+                <!-- Lista completa de botões de família -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <button onclick="startKey('auchenorrhyncha')" class="w-full text-left p-4 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-all duration-200 shadow-sm">
+                        Hemiptera-Auchenorrhyncha
+                    </button>
+                    <button onclick="startKey('heteroptera')" class="w-full text-left p-4 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 transition-all duration-200 shadow-sm">
+                        Hemiptera-Heteroptera
+                    </button>
+                    <button onclick="startKey('orthoptera')" class="w-full text-left p-4 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-all duration-200 shadow-sm">
+                        Orthoptera
+                    </button>
+                    <button onclick="startKey('odonata')" class="w-full text-left p-4 bg-sky-600 text-white rounded-lg hover:bg-sky-700 transition-all duration-200 shadow-sm">
+                        Odonata
+                    </button>
+                    <button onclick="startKey('dermaptera')" class="w-full text-left p-4 bg-indigo-500 text-white rounded-lg hover:bg-indigo-600 transition-all duration-200 shadow-sm">
+                        Dermaptera
+                    </button>
+                    <button onclick="startKey('isoptera')" class="w-full text-left p-4 bg-violet-600 text-white rounded-lg hover:bg-violet-700 transition-all duration-200 shadow-sm">
+                        Isoptera
+                    </button>
+                    <button onclick="startKey('neuroptera')" class="w-full text-left p-4 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-all duration-200 shadow-sm">
+                        Neuroptera
+                    </button>
+                    <button onclick="startKey('thysanoptera')" class="w-full text-left p-4 bg-fuchsia-600 text-white rounded-lg hover:bg-fuchsia-700 transition-all duration-200 shadow-sm">
+                        Thysanoptera
+                    </button>
+                    <button onclick="startKey('coleoptera')" class="w-full text-left p-4 bg-pink-600 text-white rounded-lg hover:bg-pink-700 transition-all duration-200 shadow-sm">
+                        Coleoptera
+                    </button>
+                    <button onclick="startKey('lepidoptera')" class="w-full text-left p-4 bg-rose-600 text-white rounded-lg hover:bg-rose-700 transition-all duration-200 shadow-sm">
+                        Lepidoptera
+                    </button>
+                    <button onclick="startKey('hymenoptera')" class="w-full text-left p-4 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-all duration-200 shadow-sm">
+                        Hymenoptera
+                    </button>
+                    <button onclick="startKey('diptera')" class="w-full text-left p-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all duration-200 shadow-sm">
+                        Diptera
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Container da Etapa (Pergunta) -->
+        <section id="step-container" class="hidden space-y-4">
+            <h2 id="question-title" class="text-xl font-semibold text-gray-800"></h2>
+            <div id="options-container" class="flex flex-col gap-3">
+                <!-- Opções (botões de texto) serão injetadas aqui pelo JavaScript -->
+            </div>
+        </section>
+
+        <!-- Container do Resultado (Final) -->
+        <section id="result-container" class="hidden text-center space-y-4">
+            <h2 class="text-2xl font-bold text-gray-700">Resultado:</h2>
+            <!-- A imagem foi removida -->
+            <h3 id="result-name" class="text-4xl font-bold text-green-700"></h3>
+            <!-- Local para exibir a figura -->
+            <p id="result-figure" class="text-base text-gray-500 font-medium"></p>
+            <p id="result-description" class="text-lg text-gray-700"></p>
+            
+            <!-- Botão para ir para a chave de família -->
+            <button id="family-key-button" class="hidden mt-6 bg-blue-600 text-white font-semibold py-3 px-6 rounded-lg hover:bg-blue-700 transition-all duration-200">
+                Ir para Chave de Famílias
+            </button>
+        </section>
+
+        <!-- Botões de Navegação -->
+        <footer class="mt-8 pt-4 border-t border-gray-200 flex justify-between">
+            <button id="menu-button" onclick="showMenu()" class="bg-gray-500 text-white font-semibold py-2 px-5 rounded-lg hover:bg-gray-600 transition-all duration-200">
+                &larr; Voltar ao Menu
+            </button>
+            <button id="restart-button" class="bg-green-700 text-white font-semibold py-2 px-5 rounded-lg hover:bg-green-800 transition-all duration-200">
+                Reiniciar Chave
+            </button>
+        </footer>
+
+    </main>
+
+    <script>
+        // --- BANCO DE DADOS - CHAVE DE ORDENS (COMPLETA) ---
+        const orderKeyData = {
+            '1': {
+                question: 'Aparelho bucal:',
+                options: [
+                    { text: 'Sugador labial (Fig. 1)', next: '2' },
+                    { text: 'De outro tipo', next: '4' }
+                ]
+            },
+            '2': {
+                question: '(Vindo de 1) Ap. bucal sugador labial:',
+                options: [
+                    { text: 'Asas posteriores do tipo balancins (moscas, mosquitos...) (Fig. 2)', next: 'DIPTERA' },
+                    { text: 'Outra combinação de caracteres', next: '3' }
+                ]
+            },
+            '3': {
+                question: '(Vindo de 2) Outra combinação:',
+                options: [
+                    { text: 'Asas anteriores do tipo hemiélitro (percevejos) (Fig. 3 e 4)', next: 'HEMIPTERA' },
+                    { text: 'Asas anteriores não são hemiélitros (cigarras, pulgões...)', next: 'HEMIPTERA_SUB' } 
+                ]
+            },
+            '4': {
+                question: '(Vindo de 1) Ap. bucal de outro tipo:',
+                options: [
+                    { text: 'Insetos ápteros, ectoparasitos de aves e mamíferos', next: '5' },
+                    { text: 'Insetos alados ou ápteros, de vida livre ou parasitas', next: '8' }
+                ]
+            },
+            '5': {
+                question: '(Vindo de 4) Ápteros, ectoparasitos:',
+                options: [
+                    { text: 'Corpo comprimido lateralmente (pulgas) (Fig. 7)', next: 'SIPHONAPTERA' },
+                    { text: 'Corpo achatado dorso-ventralmente (piolhos)', next: '6' }
+                ]
+            },
+            '6': {
+                question: '(Vindo de 5) Corpo achatado:',
+                options: [
+                    { text: 'Aparelho bucal sugador (Fig. 8)', next: 'PHTHIRAPTERA' },
+                    { text: 'Aparelho bucal mastigador', next: 'MALLOPHAGA' }
+                ]
+            },
+            '8': {
+                question: '(Vindo de 4) Vida livre ou parasitas:',
+                options: [
+                    { text: 'Aparelho bucal mastigador (Fig. 10)', next: '10' },
+                    { text: 'Aparelho bucal sugador (não labial) ou ausente', next: '9' }
+                ]
+            },
+            '9': {
+                question: '(Vindo de 8) Ap. bucal sugador (não labial) ou ausente:',
+                options: [
+                    { text: 'Asas com escamas (borboletas, mariposas) (Fig. 11)', next: 'LEPIDOPTERA' },
+                    { text: 'Asas membranosas, franjadas ou ausentes', next: '12' }
+                ]
+            },
+            '10': {
+                question: '(Vindo de 8) Ap. bucal mastigador:',
+                options: [
+                    { text: 'Asas anteriores do tipo élitro (besouros) (Fig. 12)', next: 'COLEOPTERA' },
+                    { text: 'Asas anteriores de outro tipo (tégmina, membranosas ou ausentes)', next: '11' }
+                ]
+            },
+            '11': {
+                question: '(Vindo de 10) Asas não são élitros:',
+                options: [
+                    { text: 'Abdome com cercos em forma de pinça (tesourinhas) (Fig. 13)', next: 'DERMAPTERA' },
+                    { text: 'Abdome sem cercos em forma de pinça', next: '13' }
+                ]
+            },
+            '12': {
+                question: '(Vindo de 9) Asas membranosas, franjadas ou ausentes:',
+                options: [
+                    { text: 'Asas franjadas (tripes) (Fig. 14)', next: 'THYSANOPTERA' },
+                    { text: 'Asas membranosas ou ausentes', next: '13' }
+                ]
+            },
+            '13': {
+                question: '(Vindo de 11 ou 12) Sem pinça; asas membranosas ou ausentes:',
+                options: [
+                    { text: 'Quatro asas membranosas, reticuladas (muitas nervuras)', next: '15' },
+                    { text: 'Asas anteriores tipo tégmina, ou outra combinação', next: '14' }
+                ]
+            },
+            '14': {
+                question: '(Vindo de 13) Asas tipo tégmina ou outra:',
+                options: [
+                    { text: 'Pernas posteriores saltatórias (gafanhotos, grilos) (Fig. 15)', next: 'ORTHOPTERA' },
+                    { text: 'Pernas posteriores não saltatórias', next: '16' }
+                ]
+            },
+            '15': {
+                question: '(Vindo de 13) Asas reticuladas:',
+                options: [
+                    { text: 'Olhos grandes, abdome muito alongado (libélulas) (Fig. 16)', next: 'ODONATA' },
+                    { text: 'Outra combinação (formiga-leão, crisopídeos) (Fig. 17)', next: 'NEUROPTERA' }
+                ]
+            },
+            '16': {
+                question: '(Vindo de 14) Pernas não saltatórias:',
+                options: [
+                    { text: 'Insetos sociais, abdome nuamente ligado ao tórax (cupins) (Fig. 18)', next: 'ISOPTERA' },
+                    { text: 'Quatro asas membranosas, "cintura" (vespas, formigas) (Fig. 19)', next: 'HYMENOPTERA' }
+                ]
+            }
+        };
+
+        const orderResultData = {
+            'DIPTERA': { name: 'Ordem DIPTERA', description: 'Moscas, mosquitos, pernilongos, mutucas. Asas posteriores são balancins.', familyKey: 'diptera', figure: 'Fig. 2' },
+            'HEMIPTERA': { name: 'Ordem HEMIPTERA (Heteroptera)', description: 'Percevejos. Asas anteriores tipo hemiélitro.', familyKey: 'heteroptera', figure: 'Fig. 3 e 4' },
+            'HEMIPTERA_SUB': { name: 'Ordem HEMIPTERA (Auchenorrhyncha/Sternorrhyncha)', description: 'Cigarras, pulgões, cochonilhas. Asas não são hemiélitros.', familyKey: 'auchenorrhyncha' },
+            'SIPHONAPTERA': { name: 'Ordem SIPHONAPTERA', description: 'Pulgas. Ectoparasitos, corpo comprimido lateralmente.', familyKey: null, figure: 'Fig. 7' },
+            'PHTHIRAPTERA': { name: 'Ordem PHTHIRAPTERA (Anoplura)', description: 'Piolhos sugadores. Ectoparasitos, achatados dorso-ventralmente.', familyKey: null, figure: 'Fig. 8' },
+            'MALLOPHAGA': { name: 'Ordem PHTHIRAPTERA (Mallophaga)', description: 'Piolhos mastigadores. Ectoparasitos, achatados dorso-ventralmente.', familyKey: null },
+            'LEPIDOPTERA': { name: 'Ordem LEPIDOPTERA', description: 'Borboletas e mariposas. Asas com escamas.', familyKey: 'lepidoptera', figure: 'Fig. 11' },
+            'COLEOPTERA': { name: 'Ordem COLEOPTERA', description: 'Besouros. Asas anteriores do tipo élitro.', familyKey: 'coleoptera', figure: 'Fig. 12' },
+            'DERMAPTERA': { name: 'Ordem DERMAPTERA', description: 'Tesourinhas. Abdome com cercos em forma de pinça.', familyKey: 'dermaptera', figure: 'Fig. 13' },
+            'THYSANOPTERA': { name: 'Ordem THYSANOPTERA', description: 'Tripes. Asas franjadas.', familyKey: 'thysanoptera', figure: 'Fig. 14' },
+            'ORTHOPTERA': { name: 'Ordem ORTHOPTERA', description: 'Gafanhotos, grilos, esperanças. Pernas posteriores saltatórias.', familyKey: 'orthoptera', figure: 'Fig. 15' },
+            'ODONATA': { name: 'Ordem ODONATA', description: 'Libélulas. Abdome alongado, predadores.', familyKey: 'odonata', figure: 'Fig. 16' },
+            'NEUROPTERA': { name: 'Ordem NEUROPTERA', description: 'Crisopídeos, formiga-leão. Asas membranosas com muitas nervuras.', familyKey: 'neuroptera', figure: 'Fig. 17' },
+            'ISOPTERA': { name: 'Ordem ISOPTERA', description: 'Cupins. Insetos sociais, abdome ligado ao tórax.', familyKey: 'isoptera', figure: 'Fig. 18' },
+            'HYMENOPTERA': { name: 'Ordem HYMENOPTERA', description: 'Vespas, abelhas, formigas. Quatro asas membranosas (quando presentes).', familyKey: 'hymenoptera', figure: 'Fig. 19' }
+        };
+
+        // --- BANCO DE DADOS - CHAVE DE FAMÍLIAS (DIPTERA) ---
+        const dipteraKeyData = {
+            '1': {
+                question: 'Antenas (Fig. 209 e 210):',
+                options: [
+                    { text: 'Nematocera - antenas longas, com mais de 6 segmentos (Fig. 209)', next: '2' },
+                    { text: 'Brachycera - antenas curtas, com 3 segmentos (Fig. 210)', next: '12' }
+                ]
+            },
+            '2': {
+                question: '(Vindo de 1) Subordem Nematocera:',
+                options: [
+                    { text: 'Antenas com muitos pelos (Fig. 211)', next: '3' },
+                    { text: 'Antenas com poucos pelos (Fig. 212)', next: '8' }
+                ]
+            },
+            '3': {
+                question: '(Vindo de 2) Antenas com muitos pelos:',
+                options: [
+                    { text: 'Mosquitos com aparelho bucal picador-sugador (Fig. 213)', next: '4' },
+                    { text: 'Mosquitos com aparelho bucal sugador (Fig. 214)', next: '6' }
+                ]
+            },
+            '4': {
+                question: '(Vindo de 3) Ap. bucal picador-sugador:',
+                options: [
+                    { text: 'Asas com escamas (Fig. 215)', next: 'CULICIDAE' },
+                    { text: 'Asas sem escamas (Fig. 216)', next: '5' }
+                ]
+            },
+            '5': {
+                question: '(Vindo de 4) Asas sem escamas:',
+                options: [
+                    { text: 'Venação formando 2 ou 3 células submarginais (Fig. 217)', next: 'CERATOPOGONIDAE' },
+                    { text: 'Venação diferente', next: 'CHAOBORIDAE' }
+                ]
+            },
+            '6': {
+                question: '(Vindo de 3) Ap. bucal sugador:',
+                options: [
+                    { text: 'Asas com 2 nervuras longitudinais (Fig. 218)', next: 'CECIDOMYIIDAE' },
+                    { text: 'Asas com mais de 2 nervuras longitudinais (Fig. 219)', next: '7' }
+                ]
+            },
+            '7': { 
+                question: '(Vindo de 6) Asas com >2 nervuras (Fig. 219):',
+                 options: [
+                    { text: 'Ocelos ausentes; machos com antenas plumosas (Fig. 232)', next: 'CHIRONOMIDAE' },
+                    { text: 'Outra combinação (ver passo 8)', next: '8' }
+                 ]
+             },
+            '8': {
+                question: '(Vindo de 2) Antenas com poucos pelos:',
+                options: [
+                    { text: 'Mosquitos com asas e corpo recobertos por pelos (Fig. 220)', next: 'PSYCHODIDAE' },
+                    { text: 'Mosquitos sem pelos no corpo', next: '9' }
+                ]
+            },
+             '9': {
+                question: '(Vindo de 8) Sem pelos no corpo:',
+                options: [
+                    { text: 'Mosquitos de pernas longas e sutura torácica em V (Fig. 221)', next: 'TIPULIDAE' },
+                    { text: 'Outra combinação', next: '10' }
+                ]
+            },
+            '10': {
+                question: '(Vindo de 9) Outra combinação:',
+                options: [
+                    { text: 'Asas com 3 nervuras radiais (Fig. 222)', next: 'MYCETOPHILIDAE' },
+                    { text: 'Outra combinação', next: '11' }
+                ]
+            },
+            '11': {
+                question: '(Vindo de 10) Outra combinação:',
+                options: [
+                    { text: 'Antenas inseridas próximas (Fig. 223); ocelos presentes', next: 'BIBIONIDAE' },
+                    { text: 'Antenas inseridas distantes (Fig. 224); ocelos ausentes', next: 'SIMULIIDAE' }
+                ]
+            },
+            '12': {
+                question: '(Vindo de 1) Subordem Brachycera:',
+                options: [
+                    { text: 'Antenas com arista (Fig. 210)', next: '13' },
+                    { text: 'Antenas sem arista (Fig. 225)', next: '17' }
+                ]
+            },
+            '13': {
+                question: '(Vindo de 12) Antenas com arista:',
+                options: [
+                    { text: 'Moscas com calípteros desenvolvidos (Fig. 207)', next: '14' },
+                    { text: 'Moscas com calípteros pequenos (Fig. 206)', next: '16' }
+                ]
+            },
+            '14': {
+                question: '(Vindo de 13) Calípteros desenvolvidos:',
+                options: [
+                    { text: 'Cerdas hipopleurais presentes (Fig. 205)', next: '15' },
+                    { text: 'Cerdas hipopleurais ausentes', next: 'MUSCIDAE' }
+                ]
+            },
+            '15': {
+                question: '(Vindo de 14) Cerdas hipopleurais presentes:',
+                options: [
+                    { text: 'Moscas robustas, cor metálica ou preta (Fig. 226)', next: 'CALLIPHORIDAE' },
+                    { text: 'Moscas acinzentadas ou pretas, com listras (Fig. 227)', next: 'SARCOPHAGIDAE' },
+                    { text: 'Moscas com cerdas abdominais (parasitas)', next: 'TACHINIDAE' }
+                ]
+            },
+            '16': {
+                question: '(Vindo de 13) Calípteros pequenos:',
+                options: [
+                    { text: 'Moscas pequenas, nervura subcostal incompleta (Fig. 228)', next: 'TEPHRITIDAE' },
+                    { text: 'Nervura subcostal completa (Fig. 229)', next: 'OTITIDAE' }
+                ]
+            },
+            '17': {
+                question: '(Vindo de 12) Antenas sem arista (Subordem Orthorrhapha):',
+                options: [
+                    { text: 'Asas com 3ª nervura longitudinal em forma de Y (Fig. 230)', next: '18' },
+                    { text: 'Asas com 3ª nervura longitudinal normal (Fig. 231)', next: '21_ORTHORRHAPHA' }
+                ]
+            },
+            '18': {
+                question: '(Vindo de 17) 3ª nervura em Y:',
+                options: [
+                    { text: 'Tibias com esporões', next: 'TABANIDAE' },
+                    { text: 'Tibias sem esporões', next: 'STRATIOMYIIDAE' }
+                ]
+            },
+            '21_ORTHORRHAPHA': { 
+                question: '(Vindo de 17) 3ª nervura normal (Pág 24):',
+                options: [
+                    { text: 'Empódios e pulvilos igualmente desenvolvidos (Fig. 208)', next: 'ASILIDAE' },
+                    { text: 'Pulvilos poco desenvolvidos', next: 'BOMBYLIIDAE' }
+                ]
+            }
+        };
+
+        const dipteraResultData = {
+            'CULICIDAE': { name: 'Família CULICIDAE', description: 'Mosquitos, pernilongos. Asas com escamas.', figure: 'Fig. 215' },
+            'CERATOPOGONIDAE': { name: 'Família CERATOPOGONIDAE', description: 'Maruins, "polvinha". Venção com 2-3 células submarginais.', figure: 'Fig. 217' },
+            'CHAOBORIDAE': { name: 'Família CHAOBORIDAE', description: 'Mosquitos.' },
+            'CECIDOMYIIDAE': { name: 'Família CECIDOMYIIDAE', description: 'Mosquitos de galhas. Asas com 2 nervuras longitudinais.', figure: 'Fig. 218' },
+            'CHIRONOMIDAE': { name: 'Família CHIRONOMIDAE', description: 'Quironomídeos. Ocelos ausentes, antenas plumosas (machos).', figure: 'Fig. 232' },
+            'PSYCHODIDAE': { name: 'Família PSYCHODIDAE', description: 'Mosquito-palha, birigui. Corpo e asas com pelos.', figure: 'Fig. 220' },
+            'TIPULIDAE': { name: 'Família TIPULIDAE', description: 'Típulas. Pernas longas, sutura torácica em V.', figure: 'Fig. 221' },
+            'MYCETOPHILIDAE': { name: 'Família MYCETOPHILIDAE', description: 'Mosquitos "fungus gnats". Asas com 3 nervuras radiais.', figure: 'Fig. 222 ou 236' },
+            'BIBIONIDAE': { name: 'Família BIBIONIDAE', description: 'Mosquitos. Antenas próximas, ocelos presentes.', figure: 'Fig. 223 ou 208' },
+            'SIMULIIDAE': { name: 'Família SIMULIIDAE', description: 'Borrachudos, "pium". Antenas distantes, ocelos ausentes.', figure: 'Fig. 224 ou 234' },
+            'MUSCIDAE': { name: 'Família MUSCIDAE', description: 'Mosca doméstica. Calípteros desenvolvidos, cerdas hipopleurais ausentes.' },
+            'CALLIPHORIDAE': { name: 'Família CALLIPHORIDAE', description: 'Moscas varejeiras. Cor metálica, cerdas hipopleurais presentes.', figure: 'Fig. 226' },
+            'SARCOPHAGIDAE': { name: 'Família SARCOPHAGIDAE', description: 'Moscas-da-carne. Acinzentadas com listras, cerdas hipopleurais presentes.', figure: 'Fig. 227' },
+            'TACHINIDAE': { name: 'Família TACHINIDAE', description: 'Moscas taquinídeas (parasitoides). Cerdas abdominais.' },
+            'TEPHRITIDAE': { name: 'Família TEPHRITIDAE', description: 'Moscas-das-frutas. Calípteros pequenos, nervura subcostal incompleta.', figure: 'Fig. 228' },
+            'OTITIDAE': { name: 'Família OTITIDAE', description: 'Moscas. Calípteros pequenos, nervura subcostal completa.', figure: 'Fig. 229' },
+            'TABANIDAE': { name: 'Família TABANIDAE', description: 'Mutucas. Antenas sem arista, 3ª nervura em Y, tíbias com esporões.', figure: 'Fig. 230' },
+            'STRATIOMYIIDAE': { name: 'Família STRATIOMYIIDAE', description: 'Moscas-soldado. Antenas sem arista, 3ª nervura em Y, tíbias sem esporões.', figure: 'Fig. 230' },
+            'ASILIDAE': { name: 'Família ASILIDAE', description: 'Moscas-predadoras. Antenas sem arista, 3ª nervura normal, empódios e pulvilos desenvolvidos.', figure: 'Fig. 208 e 231' },
+            'BOMBYLIIDAE': { name: 'Família BOMBYLIIDAE', description: 'Moscas-abelha. Antenas sem arista, 3ª nervura normal, pulvilos pouco desenvolvidos.', figure: 'Fig. 231' },
+            'SCIARIDAE': { name: 'Família SCIARIDAE', description: 'Mosquitos. Olhos tocando-se, tíbias sem esporões.', figure: 'Fig. 235' }
+        };
+
+        // --- BANCO DE DADOS - CHAVE DE FAMÍLIAS (ORTHOPTERA) ---
+        const orthopteraKeyData = {
+            '1': {
+                question: 'Antenas e Pernas:',
+                options: [
+                    { text: 'Antenas setáceas, mais curtas que o corpo (Subordem Caelifera) (Fig. 66)', next: '2' },
+                    { text: 'Antenas filiformes, mais longas que o corpo (Fig. 67) ou pernas anteriores fossoriais (Fig. 68) (Subordem Ensifera)', next: '6' }
+                ]
+            },
+            '2': {
+                question: '(Vindo de 1) Pronoto:',
+                options: [
+                    { text: 'Pronoto normal não se prolongando sobre o abdome (Fig. 69)', next: '3' },
+                    { text: 'Pronoto longo, prolongando-se sobre o abdome (Fig. 70)', next: 'TETRIGIDAE' }
+                ]
+            },
+            '3': {
+                question: '(Vindo de 2) Antenas:',
+                options: [
+                    { text: 'Antenas mais curtas do que os fêmures anteriores (Fig. 71)', next: 'PROSCOPIIDAE' },
+                    { text: 'Antenas mais longas do que os fêmures anteriores (Fig. 72)', next: '4' }
+                ]
+            },
+            '4': {
+                question: '(Vindo de 3) Corpo:',
+                options: [
+                    { text: 'Corpo com vários tubérculos (Fig. 73)', next: 'OMMEXECHIDAE' },
+                    { text: 'Corpo sem tubérculos (Fig. 74)', next: '5' }
+                ]
+            },
+            '5': {
+                question: '(Vindo de 4) Tíbias posteriores:',
+                options: [
+                    { text: 'Tíbias posteriores com o último espinho externo afastado do ápice (Fig. 75)', next: 'ACRIDIDAE' },
+                    { text: 'Tíbias posteriores com o último espinho externo localizado no ápice (Fig. 76)', next: 'ROMALEIDAE' }
+                ]
+            },
+            '6': {
+                question: '(Vindo de 1) Pernas anteriores (Subordem Ensifera):',
+                options: [
+                    { text: 'Pernas anteriores fossoriais (Fig. 77)', next: 'GRYLLOTALPIDAE' },
+                    { text: 'Pernas anteriores ambulatórias', next: '7' }
+                ]
+            },
+            '7': {
+                question: '(Vindo de 6) Tarsos:',
+                options: [
+                    { text: 'Tarsos com 3 segmentos (Fig. 79)', next: 'GRYLLIDAE' },
+                    { text: 'Tarsos com 4 segmentos (Fig. 78)', next: '8' }
+                ]
+            },
+            '8': {
+                question: '(Vindo de 7) Asas:',
+                options: [
+                    { text: 'Asas ausentes (Fig. 80)', next: 'STENOPELMATIDAE' },
+                    { text: 'Asas presentes (Fig. 81)', next: 'TETTIGONIIDAE_A' }
+                ]
+            },
+            // Sub-chave Tettigoniidae
+            'TETTIGONIIDAE_A': {
+                question: 'Família TETTIGONIIDAE - Tíbias anteriores:',
+                options: [
+                    { text: 'Tíbias anteriores com longos espinhos (Fig. 82)', next: 'TETTIGONIIDAE_LISTROSCELINAE' },
+                    { text: 'Tíbias anteriores com espinhos pequenos (Fig. 83)', next: 'TETTIGONIIDAE_B' }
+                ]
+            },
+            'TETTIGONIIDAE_B': {
+                question: 'Família TETTIGONIIDAE - Proesterno:',
+                options: [
+                    { text: 'Espinhos proesternais presentes (Fig. 84)', next: 'TETTIGONIIDAE_C' },
+                    { text: 'Espinhos proesternais ausentes', next: 'TETTIGONIIDAE_PHANEROPTERINAE' }
+                ]
+            },
+            'TETTIGONIIDAE_C': {
+                question: 'Família TETTIGONIIDAE - Pronoto:',
+                options: [
+                    { text: 'Pronoto com 2 suturas transversais (Fig. 85)', next: 'TETTIGONIIDAE_PSEUDOPHYLLINAE' },
+                    { text: 'Pronoto com 1 sutura transversal ou nenhuma (Fig. 86)', next: 'TETTIGONIIDAE_D' }
+                ]
+            },
+            'TETTIGONIIDAE_D': {
+                question: 'Família TETTIGONIIDAE - Fastígio:',
+                options: [
+                    { text: 'Fastígio estendendo-se muito além do escapo (Fig. 87)', next: 'TETTIGONIIDAE_COPIPHORINAE' },
+                    { text: 'Fastígio não se estendendo além do escapo (Fig. 88)', next: 'TETTIGONIIDAE_CONOCEPHALINAE' }
+                ]
+            }
+        };
+
+        const orthopteraResultData = {
+            'TETRIGIDAE': { name: 'Família TETRIGIDAE', description: 'Grilos-pigmeus. Pronoto longo, prolongando-se sobre o abdome.', figure: 'Fig. 70' },
+            'PROSCOPIIDAE': { name: 'Família PROSCOPIIDAE', description: 'Bicho-pau (gafanhoto). Antenas mais curtas que os fêmures anteriores.', figure: 'Fig. 71' },
+            'OMMEXECHIDAE': { name: 'Família OMMEXECHIDAE', description: 'Gafanhotos. Corpo com vários tubérculos.', figure: 'Fig. 73' },
+            'ACRIDIDAE': { name: 'Família ACRIDIDAE', description: 'Gafanhotos. Tíbias posteriores com último espinho externo afastado do ápice.', figure: 'Fig. 75' },
+            'ROMALEIDAE': { name: 'Família ROMALEIDAE', description: 'Gafanhotos-soldado. Tíbias posteriores com último espinho externo no ápice.', figure: 'Fig. 76' },
+            'GRYLLOTALPIDAE': { name: 'Família GRYLLOTALPIDAE', description: 'Paquinhas, "cachorrinho-da-terra". Pernas anteriores fossoriais.', figure: 'Fig. 77' },
+            'GRYLLIDAE': { name: 'Família GRYLLIDAE', description: 'Grilos. Tarsos com 3 segmentos.', figure: 'Fig. 79' },
+            'STENOPELMATIDAE': { name: 'Família STENOPELMATIDAE', description: 'Grilos. Asas ausentes.', figure: 'Fig. 80' },
+            // Subfamílias de Tettigoniidae
+            'TETTIGONIIDAE_LISTROSCELINAE': { name: 'Família TETTIGONIIDAE (Subfamília Listroscelinae)', description: 'Esperanças. Tíbias anteriores com longos espinhos.', figure: 'Fig. 82' },
+            'TETTIGONIIDAE_PHANEROPTERINAE': { name: 'Família TETTIGONIIDAE (Subfamília Phaneropterinae)', description: 'Esperanças. Espinhos proesternais ausentes.' },
+            'TETTIGONIIDAE_PSEUDOPHYLLINAE': { name: 'Família TETTIGONIIDAE (Subfamília Pseudophyllinae)', description: 'Esperanças. Pronoto com 2 suturas transversais.', figure: 'Fig. 85' },
+            'TETTIGONIIDAE_COPIPHORINAE': { name: 'Família TETTIGONIIDAE (Subfamília Copiphorinae)', description: 'Esperanças. Fastígio estendendo-se muito além do escapo.', figure: 'Fig. 87' },
+            'TETTIGONIIDAE_CONOCEPHALINAE': { name: 'Família TETTIGONIIDAE (Subfamília Conocephalinae)', description: 'Esperanças. Fastígio não se estendendo além do escapo.', figure: 'Fig. 88' }
+        };
+
+        // --- BANCO DE DADOS - CHAVE DE FAMÍLIAS (HEMIPTERA-AUCHENORRHYNCHA) ---
+        const auchenorrhynchaKeyData = {
+            '1': {
+                question: 'Antenas:',
+                options: [
+                    { text: 'Antenas inseridas abaixo dos olhos (Fig. 20)', next: '2' },
+                    { text: 'Antenas inseridas entre os olhos (Fig. 21)', next: '4' }
+                ]
+            },
+            '2': {
+                question: '(Vindo de 1) Tíbias posteriores:',
+                options: [
+                    { text: 'Tíbias posteriores com espinhos móveis (Fig. 22)', next: 'FULGORIDAE' },
+                    { text: 'Tíbias posteriores com espinhos fixos', next: '3' }
+                ]
+            },
+            '3': {
+                question: '(Vindo de 2) Ápice das asas:',
+                options: [
+                    { text: 'Ápice das asas anteriores com nervuras reticuladas (Fig. 23)', next: 'FLATIDAE' },
+                    { text: 'Ápice das asas anteriores sem nervuras reticuladas (Fig. 24)', next: 'RICANIIDAE' }
+                ]
+            },
+            '4': {
+                question: '(Vindo de 1) Insetos:',
+                options: [
+                    { text: 'Insetos com 3 ocelos (Fig. 25)', next: 'CICADIDAE' },
+                    { text: 'Insetos com 2 ocelos ou ausentes (Fig. 26)', next: '5' }
+                ]
+            },
+            '5': {
+                question: '(Vindo de 4) Tíbias posteriores:',
+                options: [
+                    { text: 'Tíbias posteriores com 1 ou 2 fileiras de espinhos (Fig. 27)', next: 'CICADELLIDAE' },
+                    { text: 'Tíbias posteriores com um círculo de espinhos no ápice (Fig. 28)', next: 'MEMBRACIDAE' }
+                ]
+            }
+        };
+
+        const auchenorrhynchaResultData = {
+            'FULGORIDAE': { name: 'Família FULGORIDAE', description: 'Cigarrinhas. Antenas abaixo dos olhos, tíbias posteriores com espinhos móveis.', figure: 'Fig. 20 e 22' },
+            'FLATIDAE': { name: 'Família FLATIDAE', description: 'Cigarrinhas. Antenas abaixo dos olhos, tíbias com espinhos fixos, asas com nervuras reticuladas.', figure: 'Fig. 20 e 23' },
+            'RICANIIDAE': { name: 'Família RICANIIDAE', description: 'Cigarrinhas. Antenas abaixo dos olhos, tíbias com espinhos fixos, asas sem nervuras reticuladas.', figure: 'Fig. 20 e 24' },
+            'CICADIDAE': { name: 'Família CICADIDAE', description: 'Cigarras. Antenas entre os olhos, 3 ocelos.', figure: 'Fig. 21 e 25' },
+            'CICADELLIDAE': { name: 'Família CICADELLIDAE', description: 'Cigarrinhas. Antenas entre os olhos, 2 ocelos, tíbias com 1-2 fileiras de espinhos.', figure: 'Fig. 21, 26 e 27' },
+            'MEMBRACIDAE': { name: 'Família MEMBRACIDAE', description: '"Soldadinhos", viuvinhas. Antenas entre os olhos, 2 ocelos, tíbias com círculo de espinhos no ápice.', figure: 'Fig. 21, 26 e 28' }
+        };
+
+        // --- BANCO DE DADOS - CHAVE DE FAMÍLIAS (HEMIPTERA-HETEROPTERA) ---
+        const heteropteraKeyData = {
+            '1': {
+                question: 'Antenas (Fig. 29):',
+                options: [
+                    { text: 'Antenas mais curtas e finas que a cabeça, não visíveis dorsalmente (Cryptocerata)', next: '2' },
+                    { text: 'Antenas longas, visíveis dorsalmente (Gymnocerata)', next: '5' }
+                ]
+            },
+            '2': {
+                question: '(Vindo de 1) Pernas:',
+                options: [
+                    { text: 'Pernas anteriores raptatórias (Fig. 30)', next: '3' },
+                    { text: 'Pernas anteriores não raptatórias', next: '4' }
+                ]
+            },
+            '3': {
+                question: '(Vindo de 2) Membrana:',
+                options: [
+                    { text: 'Membrana com nervuras reticuladas (Fig. 31)', next: 'BELOSTOMATIDAE' },
+                    { text: 'Membrana sem nervuras (Fig. 32)', next: 'NEPIDAE' }
+                ]
+            },
+            '4': {
+                question: '(Vindo de 2) Escutelo:',
+                options: [
+                    { text: 'Escutelo pequeno (Fig. 33)', next: 'NOTONECTIDAE' },
+                    { text: 'Escutelo grande (Fig. 34)', next: 'CORIXIDAE' }
+                ]
+            },
+            '5': {
+                question: '(Vindo de 1) Corpo:',
+                options: [
+                    { text: 'Corpo muito delgado, comprimento 10x a largura (Fig. 35)', next: 'HYDROMETRIDAE' },
+                    { text: 'Outra relação comprimento/largura', next: '6' }
+                ]
+            },
+            '6': {
+                question: '(Vindo de 5) Fêmur posterior:',
+                options: [
+                    { text: 'Fêmur posterior ultrapassando o ápice do abdome (Fig. 36)', next: 'GERRIDAE' },
+                    { text: 'Fêmur posterior não ultrapassando o ápice do abdome', next: '7' }
+                ]
+            },
+            '7': {
+                question: '(Vindo de 6) Antenas:',
+                options: [
+                    { text: 'Antenas com 4 segmentos (Fig. 37)', next: '8' },
+                    { text: 'Antenas com 5 segmentos (Fig. 38)', next: '16' }
+                ]
+            },
+            '8': {
+                question: '(Vindo de 7) Hemiélitro:',
+                options: [
+                    { text: 'Hemiélitro com cúneo (Fig. 39)', next: '9' },
+                    { text: 'Hemiélitro sem cúneo (Fig. 40)', next: '10' }
+                ]
+            },
+            '9': {
+                question: '(Vindo de 8) Tarsos e Cúneo:',
+                options: [
+                    { text: 'Tarsos com 2 segmentos; cúneo e membrana formando um plano (Fig. 41)', next: 'ANTHOCORIDAE' },
+                    { text: 'Tarsos com 3 segmentos; cúneo e membrana fraturados (Fig. 42)', next: 'MIRIDAE' }
+                ]
+            },
+            '10': {
+                question: '(Vindo de 8) Tarsos:',
+                options: [
+                    { text: 'Tarsos com 2 segmentos (Fig. 43)', next: 'REDUVIIDAE' },
+                    { text: 'Tarsos com 3 segmentos (Fig. 44)', next: '11' }
+                ]
+            },
+            '11': {
+                question: '(Vindo de 10) Membrana:',
+                options: [
+                    { text: 'Membrana com poucas nervuras (Fig. 45)', next: '12' },
+                    { text: 'Membrana com muitas nervuras (Fig. 46)', next: '14' }
+                ]
+            },
+            '12': {
+                question: '(Vindo de 11) Corpo:',
+                options: [
+                    { text: 'Corpo oval, achatado; escutelo normal (Fig. 47)', next: 'PYRRHOCORIDAE' },
+                    { text: 'Corpo não achatado; escutelo normal ou grande', next: '13' }
+                ]
+            },
+            '13': {
+                question: '(Vindo de 12) Escutelo:',
+                options: [
+                    { text: 'Escutelo normal, não cobre o abdome (Fig. 48)', next: 'LYGAEIDAE' },
+                    { text: 'Escutelo grande, cobre quase todo o abdome (Fig. 49)', next: 'SCUTELLERIDAE' }
+                ]
+            },
+            '14': {
+                question: '(Vindo de 11) Tíbias:',
+                options: [
+                    { text: 'Tíbias com espinhos (Fig. 50)', next: 'COREIDAE' },
+                    { text: 'Tíbias sem espinhos (Fig. 51)', next: '15' }
+                ]
+            },
+            '15': {
+                question: '(Vindo de 14) Escutelo:',
+                options: [
+                    { text: 'Escutelo normal (Fig. 52)', next: 'RHOPALIDAE' },
+                    { text: 'Escutelo grande (Fig. 53)', next: 'PENTATOMIDAE' }
+                ]
+            },
+            '16': {
+                question: '(Vindo de 7) Tíbias (Antenas com 5 segmentos):',
+                options: [
+                    { text: 'Tíbias com espinhos (Fig. 54)', next: 'PENTATOMIDAE' },
+                    { text: 'Tíbias sem espinhos (Fig. 55)', next: 'SCUTELLERIDAE' }
+                ]
+            }
+        };
+
+        const heteropteraResultData = {
+            'BELOSTOMATIDAE': { name: 'Família BELOSTOMATIDAE', description: 'Barata-d\'água. Aquático, pernas raptatórias, membrana com nervuras reticuladas.', figure: 'Fig. 29, 30, 31' },
+            'NEPIDAE': { name: 'Família NEPIDAE', description: 'Escorpião-d\'água. Aquático, pernas raptatórias, membrana sem nervuras.', figure: 'Fig. 29, 30, 32' },
+            'NOTONECTIDAE': { name: 'Família NOTONECTIDAE', description: 'Percevejo-nadador. Aquático, pernas não raptatórias, escutelo pequeno.', figure: 'Fig. 29, 33' },
+            'CORIXIDAE': { name: 'Família CORIXIDAE', description: 'Percevejo-nadador. Aquático, pernas não raptatórias, escutelo grande.', figure: 'Fig. 29, 34' },
+            'HYDROMETRIDAE': { name: 'Família HYDROMETRIDAE', description: 'Percevejo-vara. Corpo muito delgado.', figure: 'Fig. 35' },
+            'GERRIDAE': { name: 'Família GERRIDAE', description: 'Percevejo-d\'água. Fêmur posterior ultrapassa o abdome.', figure: 'Fig. 36' },
+            'ANTHOCORIDAE': { name: 'Família ANTHOCORIDAE', description: 'Percevejos-piratas. 4 seg. antena, com cúneo, 2 seg. tarsos.', figure: 'Fig. 37, 39, 41' },
+            'MIRIDAE': { name: 'Família MIRIDAE', description: 'Percevejos-de-planta. 4 seg. antena, com cúneo, 3 seg. tarsos.', figure: 'Fig. 37, 39, 42' },
+            'REDUVIIDAE': { name: 'Família REDUVIIDAE', description: 'Percevejos-predadores (Barbeiro). 4 seg. antena, sem cúneo, 2 seg. tarsos.', figure: 'Fig. 37, 40, 43' },
+            'PYRRHOCORIDAE': { name: 'Família PYRRHOCORIDAE', description: 'Percevejos-manchadores. 4 seg. antena, sem cúneo, 3 seg. tarsos, membrana com poucas nervuras, corpo oval achatado.', figure: 'Fig. 37, 40, 44, 45, 47' },
+            'LYGAEIDAE': { name: 'Família LYGAEIDAE', description: 'Percevejos. 4 seg. antena, sem cúneo, 3 seg. tarsos, membrana com poucas nervuras, escutelo normal.', figure: 'Fig. 37, 40, 44, 45, 48' },
+            'SCUTELLERIDAE': { name: 'Família SCUTELLERIDAE', description: 'Percevejos-escudo. Escutelo cobre quase todo o abdome.', figure: 'Fig. 49 ou 55' },
+            'COREIDAE': { name: 'Família COREIDAE', description: 'Percevejos-pés-de-folha. 4 seg. antena, sem cúneo, 3 seg. tarsos, membrana com muitas nervuras, tíbias com espinhos.', figure: 'Fig. 37, 40, 44, 46, 50' },
+            'RHOPALIDAE': { name: 'Família RHOPALIDAE', description: 'Percevejos. 4 seg. antena, sem cúneo, 3 seg. tarsos, membrana com muitas nervuras, tíbias sem espinhos, escutelo normal.', figure: 'Fig. 37, 40, 44, 46, 51, 52' },
+            'PENTATOMIDAE': { name: 'Família PENTATOMIDAE', description: 'Marias-fedidas. 4 ou 5 seg. antena, sem cúneo, 3 seg. tarsos, membrana com muitas nervuras, escutelo grande (não cobre todo abdome).', figure: 'Fig. 53 ou 54' }
+        };
+
+        // --- BANCO DE DADOS - CHAVE DE FAMÍLIAS (ODONATA) ---
+        const odonataKeyData = {
+            '1': {
+                question: 'Asas em repouso:',
+                options: [
+                    { text: 'Asas mantidas juntas e eretas (Fig. 89)', next: 'LESTIDAE' },
+                    { text: 'Asas mantidas horizontalmente (Fig. 90)', next: '2' }
+                ]
+            },
+            '2': {
+                question: '(Vindo de 1) Olhos:',
+                options: [
+                    { text: 'Olhos separados (Fig. 91)', next: 'GOMPHIDAE' },
+                    { text: 'Olhos unidos (Fig. 92)', next: '3' }
+                ]
+            },
+            '3': {
+                question: '(Vindo de 2) Triângulo da asa:',
+                options: [
+                    { text: 'Semelhante na asa anterior e posterior (Fig. 93)', next: 'CORDULIIDAE' },
+                    { text: 'Diferente na asa anterior e posterior (Fig. 94)', next: 'LIBELLULIDAE' }
+                ]
+            }
+        };
+
+        const odonataResultData = {
+            'LESTIDAE': { name: 'Família LESTIDAE', description: 'Libélula. Asas mantidas juntas e eretas em repouso.', figure: 'Fig. 89' },
+            'GOMPHIDAE': { name: 'Família GOMPHIDAE', description: 'Libélula. Asas horizontais em repouso, olhos separados.', figure: 'Fig. 90 e 91' },
+            'CORDULIIDAE': { name: 'Família CORDULIIDAE', description: 'Libélula. Asas horizontais, olhos unidos, triângulo das asas semelhante.', figure: 'Fig. 90, 92, 93' },
+            'LIBELLULIDAE': { name: 'Família LIBELLULIDAE', description: 'Libélula. Asas horizontais, olhos unidos, triângulo das asas diferente.', figure: 'Fig. 90, 92, 94' }
+        };
+
+        // --- BANCO DE DADOS - CHAVE DE FAMÍLIAS (DERMAPTERA) ---
+        const dermapteraKeyData = {
+            '1': {
+                question: 'Tarsos:',
+                options: [
+                    { text: '2º segmento tarsal simples (Fig. 95)', next: '2' },
+                    { text: '2º segmento tarsal dilatado (Fig. 96)', next: 'FORFICULIDAE' }
+                ]
+            },
+            '2': {
+                question: '(Vindo de 1) Antenas:',
+                options: [
+                    { text: 'Antenas com mais de 15 segmentos (Fig. 97)', next: 'PYGidicranidae' },
+                    { text: 'Antenas com menos de 15 segmentos (Fig. 98)', next: 'LABIIDAE' }
+                ]
+            }
+        };
+
+        const dermapteraResultData = {
+            'FORFICULIDAE': { name: 'Família FORFICULIDAE', description: 'Tesourinha. 2º segmento tarsal dilatado.', figure: 'Fig. 96' },
+            'PYGidicranidae': { name: 'Família PYGIDICRANIDAE', description: 'Tesourinha. 2º segmento tarsal simples, antenas com mais de 15 segmentos.', figure: 'Fig. 95 e 97' },
+            'LABIIDAE': { name: 'Família LABIIDAE', description: 'Tesourinha. 2º segmento tarsal simples, antenas com menos de 15 segmentos.', figure: 'Fig. 95 e 98' }
+        };
+
+        // --- BANCO DE DADOS - CHAVE DE FAMÍLIAS (ISOPTERA) ---
+        const isopteraKeyData = {
+            '1': {
+                question: 'Fontanela:',
+                options: [
+                    { text: 'Fontanela presente (Fig. 99)', next: 'RHINOTERMITIDAE' },
+                    { text: 'Fontanela ausente (Fig. 100)', next: '2' }
+                ]
+            },
+            '2': {
+                question: '(Vindo de 1) Pronoto:',
+                options: [
+                    { text: 'Pronoto plano (Fig. 101)', next: 'KALOTERMITIDAE' },
+                    { text: 'Pronoto selado (Fig. 102)', next: 'TERMITIDAE_A' }
+                ]
+            },
+            // Sub-chave Termitidae
+            'TERMITIDAE_A': {
+                question: 'Família TERMITIDAE - Mandíbulas do soldado:',
+                options: [
+                    { text: 'Mandíbulas do soldado vestigiais, cabeça em forma de bico (Fig. 103)', next: 'TERMITIDAE_NASUTITERMITINAE' },
+                    { text: 'Mandíbulas do soldado bem desenvolvidas (Fig. 104)', next: 'TERMITIDAE_TERMITINAE' }
+                ]
+            }
+        };
+
+        const isopteraResultData = {
+            'RHINOTERMITIDAE': { name: 'Família RHINOTERMITIDAE', description: 'Cupim. Fontanela presente.', figure: 'Fig. 99' },
+            'KALOTERMITIDAE': { name: 'Família KALOTERMITIDAE', description: 'Cupim-de-madeira-seca. Fontanela ausente, pronoto plano.', figure: 'Fig. 100 e 101' },
+            'TERMITIDAE_NASUTITERMITINAE': { name: 'Família TERMITIDAE (Subfamília Nasutitermitinae)', description: 'Cupim. Fontanela ausente, pronoto selado, soldado com cabeça em bico.', figure: 'Fig. 100, 102, 103' },
+            'TERMITIDAE_TERMITINAE': { name: 'Família TERMITIDAE (Subfamília Termitinae)', description: 'Cupim. Fontanela ausente, pronoto selado, soldado com mandíbulas desenvolvidas.', figure: 'Fig. 100, 102, 104' }
+        };
+        
+        // --- BANCO DE DADOS - CHAVE DE FAMÍLIAS (NEUROPTERA) ---
+        const neuropteraKeyData = {
+            '1': {
+                question: 'Antenas:',
+                options: [
+                    { text: 'Antenas longas e filiformes (Fig. 105)', next: '2' },
+                    { text: 'Antenas curtas e clavadas (Fig. 106)', next: '3' }
+                ]
+            },
+            '2': {
+                question: '(Vindo de 1) Asas:',
+                options: [
+                    { text: 'Asas anteriores com área costal estreita (Fig. 107)', next: 'HEMEROBIIDAE' },
+                    { text: 'Asas anteriores com área costal larga (Fig. 108)', next: 'CHRYSOPIDAE' }
+                ]
+            },
+            '3': {
+                question: '(Vindo de 1) Asas:',
+                options: [
+                    { text: 'Asas posteriores menores que as anteriores (Fig. 109)', next: 'MYRMELEONTIDAE' },
+                    { text: 'Asas posteriores e anteriores de tamanho semelhante (Fig. 110)', next: 'ASCALAPHIDAE' }
+                ]
+            }
+        };
+
+        const neuropteraResultData = {
+            'HEMEROBIIDAE': { name: 'Família HEMEROBIIDAE', description: 'Crisopídeo. Antenas longas, asas com área costal estreita.', figure: 'Fig. 105 e 107' },
+            'CHRYSOPIDAE': { name: 'Família CHRYSOPIDAE', description: 'Crisopídeo (Bicho-lixeiro). Antenas longas, asas com área costal larga.', figure: 'Fig. 105 e 108' },
+            'MYRMELEONTIDAE': { name: 'Família MYRMELEONTIDAE', description: 'Formiga-leão. Antenas curtas e clavadas, asas posteriores menores.', figure: 'Fig. 106 e 109' },
+            'ASCALAPHIDAE': { name: 'Família ASCALAPHIDAE', description: 'Ascalafídeo. Antenas curtas e clavadas, asas de tamanho semelhante.', figure: 'Fig. 106 e 110' }
+        };
+
+        // --- BANCO DE DADOS - CHAVE DE FAMÍLIAS (THYSANOPTERA) ---
+        const thysanopteraKeyData = {
+            '1': {
+                question: 'Asas:',
+                options: [
+                    { text: 'Asas franjadas (Fig. 111)', next: '2' },
+                    { text: 'Asas não franjadas (Fig. 112)', next: 'PHLAEOTHRIPIDAE' }
+                ]
+            },
+            '2': {
+                question: '(Vindo de 1) Ápice do abdome:',
+                options: [
+                    { text: 'Abdome com ápice cônico (Fig. 113)', next: 'THRIPIDAE' },
+                    { text: 'Abdome com ápice arredondado (Fig. 114)', next: 'HETEROTHRIPIDAE' }
+                ]
+            }
+        };
+
+        const thysanopteraResultData = {
+            'PHLAEOTHRIPIDAE': { name: 'Família PHLAEOTHRIPIDAE', description: 'Tripes. Asas não franjadas.', figure: 'Fig. 112' },
+            'THRIPIDAE': { name: 'Família THRIPIDAE', description: 'Tripes. Asas franjadas, abdome com ápice cônico.', figure: 'Fig. 111 e 113' },
+            'HETEROTHRIPIDAE': { name: 'Família HETEROTHRIPIDAE', description: 'Tripes. Asas franjadas, abdome com ápice arredondado.', figure: 'Fig. 111 e 114' }
+        };
+
+        // --- BANCO DE DADOS - CHAVE DE FAMÍLIAS (COLEOPTERA) ---
+        const coleopteraKeyData = {
+            '1': {
+                question: 'Antenas:',
+                options: [
+                    { text: 'Inserção da antena visível de cima (Fig. 115)', next: '2' },
+                    { text: 'Inserção da antena não visível de cima (Fig. 116)', next: '13' }
+                ]
+            },
+            '2': {
+                question: '(Vindo de 1) Tipo de Antena:',
+                options: [
+                    { text: 'Antenas lameladas (Fig. 117)', next: '3' },
+                    { text: 'Antenas não lameladas', next: '4' }
+                ]
+            },
+            '3': {
+                question: '(Vindo de 2) Lâminas da Antena:',
+                options: [
+                    { text: 'Lâminas não se fecham (Fig. 118)', next: 'PASSALIDAE' },
+                    { text: 'Lâminas se fecham (Fig. 119)', next: 'SCARABAEIDAE' }
+                ]
+            },
+            '4': {
+                question: '(Vindo de 2) Pernas Posteriores:',
+                options: [
+                    { text: 'Pernas posteriores não adaptadas para natação (Fig. 120)', next: '5' },
+                    { text: 'Pernas posteriores adaptadas para natação (Fig. 121)', next: '7' }
+                ]
+            },
+            '5': {
+                question: '(Vindo de 4) Coxas Posteriores:',
+                options: [
+                    { text: 'Coxas posteriores dividindo o 1º segmento abdominal (Fig. 122)', next: 'CARABIDAE' },
+                    { text: 'Coxas posteriores não dividindo o 1º segmento abdominal', next: '6' }
+                ]
+            },
+            '6': {
+                question: '(Vindo de 5) Antenas:',
+                options: [
+                    { text: 'Antenas filiformes (Fig. 123)', next: 'CICINDELIDAE' },
+                    { text: 'Antenas clavadas (Fig. 124)', next: '9' } // Corrigido de 10 para 9, baseado na lógica do PDF
+                ]
+            },
+            '7': {
+                question: '(Vindo de 4) Olhos:',
+                options: [
+                    { text: 'Olhos não divididos (Fig. 125)', next: 'DYTISCIDAE' },
+                    { text: 'Olhos divididos (Fig. 126)', next: 'GYRINIDAE' }
+                ]
+            },
+            '9': {
+                question: '(Vindo de 6) Élitros:', // O PDF indica '9(6)', agora faz sentido.
+                options: [
+                    { text: 'Élitros curtos (Fig. 127)', next: '10' },
+                    { text: 'Élitros longos (Fig. 128)', next: '12' }
+                ]
+            },
+            '10': {
+                question: '(Vindo de 9) Antenas:',
+                options: [
+                    { text: 'Antenas não geniculadas (Fig. 129)', next: 'STAPHYLINIDAE' },
+                    { text: 'Antenas geniculadas (Fig. 130)', next: '11' }
+                ]
+            },
+            '11': {
+                question: '(Vindo de 10) Cor e Élitros:',
+                options: [
+                    { text: 'Corpo preto e brilhante; élitros cobrindo o pigídio (Fig. 131)', next: 'HISTERIDAE' },
+                    { text: 'Corpo com manchas; élitros não cobrindo o pigídio (Fig. 132)', next: 'NITIDULIDAE' }
+                ]
+            },
+            '12': {
+                question: '(Vindo de 9) Tarsos:',
+                options: [
+                    { text: 'Tarsos com 5 segmentos (Fig. 133)', next: 'SILPHIDAE' },
+                    { text: 'Tarsos com 3 ou 4 segmentos (Fig. 134)', next: 'BUPRESTIDAE' }
+                ]
+            },
+            '13': {
+                question: '(Vindo de 1) Antenas e Tarsos (Inserção não visível):',
+                options: [
+                    { text: 'Antenas longas; tarsos 5-5-4 (Fig. 135)', next: '16' },
+                    { text: 'Antenas curtas; tarsos 4-4-4 ou 3-3-3 (Fig. 136)', next: '14' }
+                ]
+            },
+            '14': {
+                question: '(Vindo de 13) Corpo:',
+                options: [
+                    { text: 'Corpo circular ou oval (Fig. 137)', next: 'CHRYSOMELIDAE' },
+                    { text: 'Corpo alongado', next: '15' }
+                ]
+            },
+            '15': {
+                question: '(Vindo de 14) Cabeça e Pigídio:',
+                options: [
+                    { text: 'Cabeça não se prolonga em rostro; pigídio exposto (Fig. 138)', next: 'BRUCHIDAE' },
+                    { text: 'Cabeça não se prolonga em rostro; pigídio coberto (Fig. 139)', next: 'CERAMBYCIDAE' }
+                ]
+            },
+            '16': {
+                question: '(Vindo de 13) Tarsos:',
+                options: [
+                    { text: 'Tarsos com esporões (Fig. 140)', next: 'MELOIDAE' },
+                    { text: 'Tarsos sem esporões (Fig. 141)', next: '17' }
+                ]
+            },
+            '17': {
+                question: '(Vindo de 16) Antenas:',
+                options: [
+                    { text: 'Antenas filiformes (Fig. 142)', next: 'TENEBRIONIDAE' },
+                    { text: 'Antenas geniculadas (Fig. 143)', next: '18' }
+                ]
+            },
+            '18': {
+                question: '(Vindo de 17) Cabeça e Tíbias:',
+                options: [
+                    { text: 'Cabeça se prolonga em rostro (Fig. 144); tíbias com uncus (Fig. 146)', next: 'CURCULIONIDAE' },
+                    { text: 'Cabeça não se prolonga em rostro (Fig. 145); tíbias sem uncus (Fig. 147)', next: 'SCOLYTIDAE' }
+                ]
+            }
+        };
+
+        const coleopteraResultData = {
+            'PASSALIDAE': { name: 'Família PASSALIDAE', description: 'Besouros. Antenas lameladas, lâminas não se fecham.', figure: 'Fig. 115, 117, 118' },
+            'SCARABAEIDAE': { name: 'Família SCARABAEIDAE', description: 'Besouros "rola-bosta". Antenas lameladas, lâminas se fecham.', figure: 'Fig. 115, 117, 119' },
+            'CARABIDAE': { name: 'Família CARABIDAE', description: 'Besouros. Pernas não natatórias, coxas posteriores dividindo 1º seg. abd.', figure: 'Fig. 115, 120, 122' },
+            'CICINDELIDAE': { name: 'Família CICINDELIDAE', description: 'Besouro "caçador". Pernas não natatórias, coxas não dividem abd., antenas filiformes.', figure: 'Fig. 115, 120, 123' },
+            'DYTISCIDAE': { name: 'Família DYTISCIDAE', description: 'Besouro-de-água. Pernas natatórias, olhos não divididos.', figure: 'Fig. 115, 121, 125' },
+            'GYRINIDAE': { name: 'Família GYRINIDAE', description: 'Besouro-de-água. Pernas natatórias, olhos divididos.', figure: 'Fig. 115, 121, 126' },
+            'STAPHYLINIDAE': { name: 'Família STAPHYLINIDAE', description: 'Besouros. Élitros curtos, antenas não geniculadas.', figure: 'Fig. 127, 129' },
+            'HISTERIDAE': { name: 'Família HISTERIDAE', description: 'Besouros. Élitros curtos, antenas geniculadas, corpo preto e brilhante.', figure: 'Fig. 127, 130, 131' },
+            'NITIDULIDAE': { name: 'Família NITIDULIDAE', description: 'Besouros. Élitros curtos, antenas geniculadas, corpo com manchas.', figure: 'Fig. 127, 130, 132' },
+            'SILPHIDAE': { name: 'Família SILPHIDAE', description: 'Besouros. Élitros longos, tarsos com 5 segmentos.', figure: 'Fig. 128, 133' },
+            'BUPRESTIDAE': { name: 'Família BUPRESTIDAE', description: 'Besouros-metálicos. Élitros longos, tarsos com 3 ou 4 segmentos.', figure: 'Fig. 128, 134' },
+            'CHRYSOMELIDAE': { name: 'Família CHRYSOMELIDAE', description: '"Vaquinhas". Inserção antena não visível, antenas curtas, corpo circular/oval.', figure: 'Fig. 116, 136, 137' },
+            'BRUCHIDAE': { name: 'Família BRUCHIDAE', description: 'Carunchos. Inserção antena não visível, corpo alongado, pigídio exposto.', figure: 'Fig. 116, 136, 138' },
+            'CERAMBYCIDAE': { name: 'Família CERAMBYCIDAE', description: 'Serra-pau. Inserção antena não visível, corpo alongado, pigídio coberto.', figure: 'Fig. 116, 136, 139' },
+            'MELOIDAE': { name: 'Família MELOIDAE', description: 'Besouros "cantarídeos". Inserção antena não visível, antenas longas, tarsos com esporões.', figure: 'Fig. 116, 135, 140' },
+            'TENEBRIONIDAE': { name: 'Família TENEBRIONIDAE', description: 'Besouros. Inserção antena não visível, antenas longas, tarsos sem esporões, antenas filiformes.', figure: 'Fig. 116, 135, 141, 142' },
+            'CURCULIONIDAE': { name: 'Família CURCULIONIDAE', description: 'Gorgulhos, bicudos. Antenas geniculadas, cabeça em rostro, tíbias com uncus.', figure: 'Fig. 116, 135, 141, 143, 144, 146' },
+            'SCOLYTIDAE': { name: 'Família SCOLYTIDAE', description: 'Brocas-de-madeira. Antenas geniculadas, cabeça não em rostro, tíbias sem uncus.', figure: 'Fig. 116, 135, 141, 143, 145, 147' }
+        };
+
+        // --- BANCO DE DADOS - CHAVE DE FAMÍLIAS (LEPIDOPTERA) ---
+        const lepidopteraKeyData = {
+            '1': {
+                question: 'Antenas:',
+                options: [
+                    { text: 'Antenas clavadas ou ganchosas (Fig. 151) (Rhopalocera - Borboletas)', next: '2' },
+                    { text: 'Antenas de outro tipo (filiforme, plumosa, etc) (Fig. 152) (Heterocera - Mariposas)', next: '5' }
+                ]
+            },
+            '2': {
+                question: '(Vindo de 1) Asas Posteriores (Rhopalocera):',
+                options: [
+                    { text: 'Asas posteriores com prolongamento (cauda) (Fig. 153)', next: 'PAPILIONIDAE' },
+                    { text: 'Asas posteriores sem prolongamento', next: '3' }
+                ]
+            },
+            '3': {
+                question: '(Vindo de 2) Cor das Asas:',
+                options: [
+                    { text: 'Asas brancas ou amarelas (Fig. 154)', next: 'PIERIDAE' },
+                    { text: 'Asas de outras cores', next: '4' }
+                ]
+            },
+            '4': {
+                question: '(Vindo de 3) Pernas Anteriores:',
+                options: [
+                    { text: 'Pernas anteriores reduzidas (Fig. 155)', next: 'NYMPHALIDAE' },
+                    { text: 'Pernas anteriores normais (Fig. 156)', next: 'HESPERIIDAE' }
+                ]
+            },
+            '5': {
+                question: '(Vindo de 1) Corpo (Heterocera - Mariposas):',
+                options: [
+                    { text: 'Corpo robusto e fusiforme (Fig. 157)', next: 'SPHINGIDAE' },
+                    { text: 'Corpo não fusiforme', next: '6' }
+                ]
+            },
+            '6': {
+                question: '(Vindo de 5) Asas:',
+                options: [
+                    { text: 'Asas com muitas nervuras transversais (Fig. 158)', next: 'COSSIDAE' },
+                    { text: 'Asas com poucas nervuras transversais', next: '7' }
+                ]
+            },
+            '7': {
+                question: '(Vindo de 6) Espiritromba:',
+                options: [
+                    { text: 'Espiritromba atrofiada ou ausente (Fig. 159)', next: '8' },
+                    { text: 'Espiritromba presente (Fig. 160)', next: '10' }
+                ]
+            },
+            '8': {
+                question: '(Vindo de 7) Ocelos:',
+                options: [
+                    { text: 'Ocelos presentes (Fig. 161)', next: 'SATURNIIDAE' },
+                    { text: 'Ocelos ausentes (Fig. 162)', next: '9' }
+                ]
+            },
+            '9': {
+                question: '(Vindo de 8) Asas:',
+                options: [
+                    { text: 'Asas com manchas claras (Fig. 163)', next: 'CASTNIIDAE' },
+                    { text: 'Asas sem manchas claras (Fig. 164)', next: 'MEGALOPYGIDAE' }
+                ]
+            },
+            '10': {
+                question: '(Vindo de 7) Tímpano:',
+                options: [
+                    { text: 'Aparelho timpânico na base do abdome (Fig. 165)', next: '11' },
+                    { text: 'Aparelho timpânico ausente', next: 'PYRALIDAE' }
+                ]
+            },
+            '11': {
+                question: '(Vindo de 10) Asas posteriores:',
+                options: [
+                    { text: 'Asas posteriores com 3 nervuras anais (Fig. 168)', next: 'GEOMETRIDAE' },
+                    { text: 'Asas posteriores com 2 nervuras anais (Fig. 169)', next: '12' }
+                ]
+            },
+            '12': {
+                question: '(Vindo de 11) Tímpano:',
+                options: [
+                    { text: 'Tímpano com capuz (Fig. 171)', next: 'ARCTIIDAE' },
+                    { text: 'Tímpano sem capuz (Fig. 172)', next: 'NOCTUIDAE' }
+                ]
+            }
+        };
+
+        const lepidopteraResultData = {
+            'PAPILIONIDAE': { name: 'Família PAPILIONIDAE', description: 'Borboletas. Antenas clavadas, asas posteriores com "cauda".', figure: 'Fig. 151 e 153' },
+            'PIERIDAE': { name: 'Família PIERIDAE', description: 'Borboletas. Antenas clavadas, asas brancas ou amarelas.', figure: 'Fig. 151 e 154' },
+            'NYMPHALIDAE': { name: 'Família NYMPHALIDAE', description: 'Borboletas. Antenas clavadas, asas coloridas, pernas anteriores reduzidas.', figure: 'Fig. 151 e 155' },
+            'HESPERIIDAE': { name: 'Família HESPERIIDAE', description: 'Borboletas. Antenas ganchosas (não só clavadas), pernas anteriores normais.', figure: 'Fig. 151 e 156' },
+            'SPHINGIDAE': { name: 'Família SPHINGIDAE', description: 'Mariposas. Antenas não clavadas, corpo robusto e fusiforme.', figure: 'Fig. 152 e 157' },
+            'COSSIDAE': { name: 'Família COSSIDAE', description: 'Mariposas. Antenas não clavadas, corpo não fusiforme, asas com muitas nervuras transversais.', figure: 'Fig. 152 e 158' },
+            'SATURNIIDAE': { name: 'Família SATURNIIDAE', description: 'Mariposas. Espiritromba atrofiada, ocelos presentes.', figure: 'Fig. 152, 159, 161' },
+            'CASTNIIDAE': { name: 'Família CASTNIIDAE', description: 'Mariposas. Espiritromba atrofiada, ocelos ausentes, asas com manchas claras.', figure: 'Fig. 152, 159, 162, 163' },
+            'MEGALOPYGIDAE': { name: 'Família MEGALOPYGIDAE', description: 'Mariposas (lagarta-de-fogo). Espiritromba atrofiada, ocelos ausentes, asas sem manchas claras.', figure: 'Fig. 152, 159, 162, 164' },
+            'PYRALIDAE': { name: 'Família PYRALIDAE', description: 'Mariposas. Espiritromba presente, aparelho timpânico ausente.', figure: 'Fig. 152, 160' },
+            'GEOMETRIDAE': { name: 'Família GEOMETRIDAE', description: 'Mariposas (mede-palmo). Espiritromba presente, tímpano no abdome, 3 nervuras anais.', figure: 'Fig. 152, 160, 165, 168' },
+            'ARCTIIDAE': { name: 'Família ARCTIIDAE', description: 'Mariposas. Espiritromba presente, tímpano no abdome, 2 nervuras anais, tímpano com capuz.', figure: 'Fig. 152, 160, 165, 169, 171' },
+            'NOCTUIDAE': { name: 'Família NOCTUIDAE', description: 'Mariposas. Espiritromba presente, tímpano no abdome, 2 nervuras anais, tímpano sem capuz.', figure: 'Fig. 152, 160, 165, 169, 172' }
+        };
+
+        // --- BANCO DE DADOS - CHAVE DE FAMÍLIAS (HYMENOPTERA) ---
+        const hymenopteraKeyData = {
+            '1': {
+                question: 'Abdome:',
+                options: [
+                    { text: 'Abdome largamente ligado ao tórax (Fig. 173) (Symphyta)', next: '2' },
+                    { text: 'Abdome com "cintura" (Fig. 174) (Apocrita)', next: '3' }
+                ]
+            },
+            '2': {
+                question: '(Vindo de 1) Tíbias anteriores (Symphyta):',
+                options: [
+                    { text: 'Tíbias anteriores com 1 esporão apical (Fig. 175)', next: 'TENTHREDINIDAE' },
+                    { text: 'Tíbias anteriores com 2 esporões apicais (Fig. 176)', next: 'SIRICIDAE' }
+                ]
+            },
+            '3': {
+                question: '(Vindo de 1) Ovipositor (Apocrita):',
+                options: [
+                    { text: 'Ovipositor saindo da ponta do abdome (Fig. 177) (Parasitica)', next: '4' },
+                    { text: 'Ovipositor (ferrão) saindo de baixo do abdome (Fig. 178) (Aculeata)', next: '7' }
+                ]
+            },
+            '4': {
+                question: '(Vindo de 3) Asas (Parasitica):',
+                options: [
+                    { text: 'Asas com muitas nervuras (Fig. 179)', next: '5' },
+                    { text: 'Asas com poucas nervuras (Fig. 180)', next: '6' }
+                ]
+            },
+            '5': {
+                question: '(Vindo de 4) Célula costal e 1ª Célula discoidal:',
+                options: [
+                    { text: 'Célula costal ausente; Célula 1ª discoidal e 1ª submarginal fundidas (Fig. 181)', next: 'ICHNEUMONIDAE' },
+                    { text: 'Célula costal presente; Célula 1ª discoidal e 1ª submarginal separadas (Fig. 182)', next: 'BRACONIDAE' }
+                ]
+            },
+            '6': {
+                question: '(Vindo de 4) Abdome e Pronoto:',
+                options: [
+                    { text: 'Abdome comprimido, pronoto não toca a tégula (Fig. 183)', next: 'CHALCIDIDAE' },
+                    { text: 'Abdome oval, insere-se no alto do tórax (Fig. 184)', next: 'EVANIIDAE' }
+                ]
+            },
+            '7': {
+                question: '(Vindo de 3) Pronoto e Corpo (Aculeata):',
+                options: [
+                    { text: 'Pronoto com lobo posterior; corpo com pelos simples (Fig. 185)', next: '8' },
+                    { text: 'Pronoto sem lobo posterior; corpo com pelos plumosos (Fig. 186)', next: '12' }
+                ]
+            },
+            '8': {
+                question: '(Vindo de 7) Indivíduos:',
+                options: [
+                    { text: 'Indivíduos ápteros', next: '9' },
+                    { text: 'Indivíduos alados', next: '10' }
+                ]
+            },
+            '9': {
+                question: '(Vindo de 8) Cor e Tórax:',
+                options: [
+                    { text: 'Cor metálica; tórax com suturas (Fig. 187)', next: 'CHRYSIDIDAE' },
+                    { text: 'Cor aveludada; tórax sem suturas (Fig. 188)', next: 'MUTILLIDAE' }
+                ]
+            },
+            '10': {
+                question: '(Vindo de 8) 1º Segmento Abdominal (Alados):',
+                options: [
+                    { text: '1º segmento abdominal com nó (Fig. 189)', next: 'FORMICIDAE' },
+                    { text: '1º segmento abdominal sem nó (Fig. 190)', next: '11' }
+                ]
+            },
+            '11': {
+                question: '(Vindo de 10) Pronoto e Fêmur:',
+                options: [
+                    { text: 'Pronoto não alcança a tégula; fêmur posterior até o ápice do abdome (Fig. 193)', next: 'POMPILIDAE' },
+                    { text: 'Pronoto alcança a tégula (Fig. 194)', next: '11_A' }
+                ]
+            },
+            '11_A': {
+                question: '(Vindo de 11) Asas e Olhos:',
+                options: [
+                    { text: 'Asas anteriores dobram-se longitudinalmente; margem interna dos olhos recortada (Fig. 195)', next: 'VESPIDAE' },
+                    { text: 'Asas anteriores não se dobram; margem interna dos olhos reta (Fig. 196)', next: 'SPHECIDAE' }
+                ]
+            },
+            '12': {
+                question: '(Vindo de 7) Perna Posterior (Corpo com pelos plumosos):',
+                options: [
+                    { text: 'Basitarso posterior normal (Fig. 197)', next: '13' },
+                    { text: 'Basitarso posterior largo e achatado (Fig. 198)', next: '14' }
+                ]
+            },
+            '13': {
+                question: '(Vindo de 12) Língua:',
+                options: [
+                    { text: 'Língua curta e pontuda (Fig. 199)', next: 'HALICTIDAE' },
+                    { text: 'Língua curta e bilobada (Fig. 200)', next: 'ANDRENIDAE' }
+                ]
+            },
+            '14': {
+                question: '(Vindo de 12) Aparelho Bucal (Basitarso achatado):',
+                options: [
+                    { text: 'Língua curta e bilobada (Fig. 200)', next: 'COLLETIDAE' },
+                    { text: 'Língua longa (Fig. 201)', next: '15' }
+                ]
+            },
+            '15': {
+                question: '(Vindo de 14) Tíbia Posterior:',
+                options: [
+                    { text: 'Tíbia posterior com corbícula (Fig. 202)', next: 'APIDAE' },
+                    { text: 'Tíbia posterior sem corbícula (Fig. 203)', next: '16' }
+                ]
+            },
+            '16': {
+                question: '(Vindo de 15) Abdome e Asas:',
+                options: [
+                    { text: 'Abdome com manchas; 2 células submarginais (Fig. 204)', next: 'ANTHOPHORIDAE' },
+                    { text: 'Abdome sem manchas; 3 células submarginais', next: 'MEGACHILIDAE' }
+                ]
+            }
+        };
+
+        const hymenopteraResultData = {
+            'TENTHREDINIDAE': { name: 'Família TENTHREDINIDAE', description: 'Vespa "mosca-serra". Abdome largo, 1 esporão na tíbia anterior.', figure: 'Fig. 173 e 175' },
+            'SIRICIDAE': { name: 'Família SIRICIDAE', description: 'Vespa-da-madeira. Abdome largo, 2 esporões na tíbia anterior.', figure: 'Fig. 173 e 176' },
+            'ICHNEUMONIDAE': { name: 'Família ICHNEUMONIDAE', description: 'Vespa parasitoide. "Cintura", ovipositor longo, asas com poucas nervuras (ver Figuras).', figure: 'Fig. 174, 177, 179, 181' },
+            'BRACONIDAE': { name: 'Família BRACONIDAE', description: 'Vespa parasitoide. "Cintura", ovipositor longo, asas com poucas nervuras (ver Figuras).', figure: 'Fig. 174, 177, 179, 182' },
+            'CHALCIDIDAE': { name: 'Família CHALCIDIDAE', description: 'Vespa parasitoide (minúscula). "Cintura", ovipositor longo, asas com poucas nervuras, abdome comprimido.', figure: 'Fig. 174, 177, 180, 183' },
+            'EVANIIDAE': { name: 'Família EVANIIDAE', description: 'Vespa parasitoide (de ootecas). "Cintura", ovipositor longo, asas com poucas nervuras, abdome oval no alto do tórax.', figure: 'Fig. 174, 177, 180, 184' },
+            'CHRYSIDIDAE': { name: 'Família CHRYSIDIDAE', description: 'Vespa-jóia. Áptera, cor metálica, tórax com suturas.', figure: 'Fig. 174, 178, 185, 187' },
+            'MUTILLIDAE': { name: 'Família MUTILLIDAE', description: 'Formiga-feiticeira (vespa). Áptera, cor aveludada, tórax sem suturas.', figure: 'Fig. 174, 178, 185, 188' },
+            'FORMICIDAE': { name: 'Família FORMICIDAE', description: 'Formigas. Alada (rainha/macho), 1º segmento abdominal com nó.', figure: 'Fig. 174, 178, 185, 189' },
+            'POMPILIDAE': { name: 'Família POMPILIDAE', description: 'Vespa-caçadora-de-aranha. Alada, pronoto não toca tégula.', figure: 'Fig. 174, 178, 185, 190, 193' },
+            'VESPIDAE': { name: 'Família VESPIDAE', description: 'Vespas, marimbondos. Alada, pronoto toca tégula, asas dobram-se.', figure: 'Fig. 174, 178, 185, 190, 194, 195' },
+            'SPHECIDAE': { name: 'Família SPHECIDAE', description: 'Vespas. Alada, pronoto toca tégula, asas não se dobram.', figure: 'Fig. 174, 178, 185, 190, 194, 196' },
+            'HALICTIDAE': { name: 'Família HALICTIDAE', description: 'Abelha. Pelos plumosos, basitarso normal, língua curta e pontuda.', figure: 'Fig. 174, 178, 186, 197, 199' },
+            'ANDRENIDAE': { name: 'Família ANDRENIDAE', description: 'Abelha. Pelos plumosos, basitarso normal, língua curta e bilobada.', figure: 'Fig. 174, 178, 186, 197, 200' },
+            'COLLETIDAE': { name: 'Família COLLETIDAE', description: 'Abelha. Pelos plumosos, basitarso achatado, língua curta e bilobada.', figure: 'Fig. 174, 178, 186, 198, 200' },
+            'APIDAE': { name: 'Família APIDAE', description: 'Abelha (com ferrão). Pelos plumosos, basitarso achatado, língua longa, tíbia com corbícula.', figure: 'Fig. 174, 178, 186, 198, 201, 202' },
+            'ANTHOPHORIDAE': { name: 'Família ANTHOPHORIDAE', description: 'Abelha. Pelos plumosos, basitarso achatado, língua longa, tíbia sem corbícula, abdome com manchas.', figure: 'Fig. 174, 178, 186, 198, 201, 203, 204' },
+            'MEGACHILIDAE': { name: 'Família MEGACHILIDAE', description: 'Abelha. Pelos plumosos, basitarso achatado, língua longa, tíbia sem corbícula, abdome sem manchas.', figure: 'Fig. 174, 178, 186, 198, 201, 203' }
+        };
+
+
+        // --- REGISTRO DE TODAS AS CHAVES ---
+        const keyRegistry = {
+            'order': { 
+                data: orderKeyData, 
+                results: orderResultData,
+                title: 'Chave para Ordens de Insecta'
+            },
+            'diptera': { 
+                data: dipteraKeyData, 
+                results: dipteraResultData,
+                title: 'Chave para Famílias de Diptera'
+            },
+            'orthoptera': { 
+                data: orthopteraKeyData, 
+                results: orthopteraResultData,
+                title: 'Chave para Famílias de Orthoptera'
+            },
+            'auchenorrhyncha': {
+                data: auchenorrhynchaKeyData,
+                results: auchenorrhynchaResultData,
+                title: 'Chave para Famílias de Hemiptera-Auchenorrhyncha'
+            },
+            'heteroptera': {
+                data: heteropteraKeyData,
+                results: heteropteraResultData,
+                title: 'Chave para Famílias de Hemiptera-Heteroptera'
+            },
+            'odonata': {
+                data: odonataKeyData,
+                results: odonataResultData,
+                title: 'Chave para Famílias de Odonata'
+            },
+            'dermaptera': {
+                data: dermapteraKeyData,
+                results: dermapteraResultData,
+                title: 'Chave para Famílias de Dermaptera'
+            },
+            'isoptera': {
+                data: isopteraKeyData,
+                results: isopteraResultData,
+                title: 'Chave para Famílias de Isoptera'
+            },
+            'neuroptera': {
+                data: neuropteraKeyData,
+                results: neuropteraResultData,
+                title: 'Chave para Famílias de Neuroptera'
+            },
+            'thysanoptera': { 
+                data: thysanopteraKeyData, 
+                results: thysanopteraResultData, 
+                title: 'Chave para Famílias de Thysanoptera' 
+            },
+            // --- CORREÇÃO DO BUG: Apontando para os dados corretos ---
+            'coleoptera': { 
+                data: coleopteraKeyData, 
+                results: coleopteraResultData, 
+                title: 'Chave para Famílias de Coleoptera' 
+            },
+            'lepidoptera': { 
+                data: lepidopteraKeyData, 
+                results: lepidopteraResultData, 
+                title: 'Chave para Famílias de Lepidoptera' 
+            },
+            'hymenoptera': { 
+                data: hymenopteraKeyData, 
+                results: hymenopteraResultData, 
+                title: 'Chave para Famílias de Hymenoptera' 
+            },
+        };
+
+        // --- VARIÁVEIS DE ESTADO ---
+        let currentKeyData = {};
+        let currentResultData = {};
+        let currentKeyName = '';
+        let history = []; // Pilha para o botão "Voltar"
+
+        // --- ELEMENTOS DA UI ---
+        const menuContainer = document.getElementById('menu-container');
+        const stepContainer = document.getElementById('step-container');
+        const resultContainer = document.getElementById('result-container');
+        
+        const headerSubtitle = document.getElementById('header-subtitle');
+        const questionTitle = document.getElementById('question-title');
+        const optionsContainer = document.getElementById('options-container');
+        
+        // A imagem do resultado foi removida do HTML
+        // const resultImage = document.getElementById('result-image'); 
+        const resultName = document.getElementById('result-name');
+        const resultFigure = document.getElementById('result-figure');
+        const resultDescription = document.getElementById('result-description');
+        const familyKeyButton = document.getElementById('family-key-button');
+
+        const menuButton = document.getElementById('menu-button');
+        const restartButton = document.getElementById('restart-button');
+
+        // --- LÓGICA DE NAVEGAÇÃO ---
+
+        // Inicia uma chave específica
+        function startKey(keyName) {
+            currentKeyName = keyName;
+            const key = keyRegistry[keyName];
+            
+            if (!key) {
+                console.error('Chave não encontrada:', keyName);
+                return;
+            }
+
+            currentKeyData = key.data;
+            currentResultData = key.results;
+            history = []; // Limpa o histórico
+
+            headerSubtitle.textContent = key.title;
+            menuContainer.classList.add('hidden');
+            resultContainer.classList.add('hidden');
+            stepContainer.classList.remove('hidden');
+            restartButton.classList.remove('hidden');
+
+            renderStep('1');
+        }
+
+        // Navega para uma etapa (pergunta) ou resultado
+        function navigate(nextStepId) {
+            // Se o nextStepId existe no objeto de resultados, é um resultado final
+            if (currentResultData[nextStepId]) {
+                showResult(nextStepId);
+            } 
+            // Senão, é a próxima pergunta
+            else if (currentKeyData[nextStepId]) {
+                history.push(nextStepId); // Adiciona a nova etapa ao histórico
+                renderStep(nextStepId);
+            } else {
+                console.error('Próxima etapa não encontrada:', nextStepId);
+                showMenu(); // Volta ao menu em caso de erro
+            }
+        }
+
+        // Renderiza uma etapa (pergunta)
+        function renderStep(stepId) {
+            const step = currentKeyData[stepId];
+            if (!step) {
+                console.error('Etapa não encontrada:', stepId);
+                return;
+            }
+
+            questionTitle.textContent = step.question;
+            optionsContainer.innerHTML = ''; // Limpa opções anteriores
+
+            step.options.forEach(option => {
+                renderOptionCard(option);
+            });
+        }
+
+        // Renderiza um card de opção (AGORA APENAS TEXTO)
+        function renderOptionCard(option) {
+            const button = document.createElement('button');
+            // Classes do Tailwind para o botão de texto simples
+            button.className = 'w-full text-left p-4 bg-gray-50 border border-gray-200 rounded-lg hover:bg-green-100 hover:border-green-400 transition-all duration-200';
+            button.onclick = () => navigate(option.next);
+
+            // Apenas o texto
+            button.innerHTML = `<span class="block font-semibold text-gray-800">${option.text}</span>`;
+            
+            optionsContainer.appendChild(button);
+        }
+
+        // Mostra a tela de resultado
+        function showResult(resultId) {
+            const result = currentResultData[resultId];
+            if (!result) {
+                console.error('Resultado não encontrado:', resultId);
+                showMenu();
+                return;
+            };
+
+            resultName.textContent = result.name;
+            resultDescription.textContent = result.description;
+            // Linha da imagem removida
+            // resultImage.src = result.imageUrl; 
+            
+            // Mostra a referência da figura, se existir
+            if (result.figure) {
+                resultFigure.textContent = `Referência: ${result.figure}`;
+                resultFigure.classList.remove('hidden');
+            } else {
+                resultFigure.classList.add('hidden');
+            }
+
+            // Esconde/Mostra o botão de ir para a chave de família
+            if (currentKeyName === 'order' && result.familyKey) {
+                familyKeyButton.classList.remove('hidden');
+                familyKeyButton.textContent = `Ir para Chave de Famílias (${result.name.replace('Ordem ', '')})`;
+                familyKeyButton.onclick = () => startKey(result.familyKey);
+            } else {
+                familyKeyButton.classList.add('hidden');
+            }
+
+            stepContainer.classList.add('hidden');
+            resultContainer.classList.remove('hidden');
+            restartButton.classList.add('hidden'); // Esconde "Reiniciar" no resultado final
+        }
+
+        // Volta para o menu principal
+        function showMenu() {
+            headerSubtitle.textContent = 'Siga as etapas para identificar o inseto.';
+            menuContainer.classList.remove('hidden');
+            stepContainer.classList.add('hidden');
+            resultContainer.classList.add('hidden');
+        }
+
+        // --- INICIALIZAÇÃO ---
+
+        // Configura os botões de navegação
+        function initializeButtons() {
+            // O botão de voltar ao menu é sempre visível
+            menuButton.onclick = () => showMenu();
+
+            // O botão de reiniciar volta para o início da chave atual
+            restartButton.onclick = () => {
+                if (currentKeyName) {
+                    startKey(currentKeyName);
+                } else {
+                    showMenu();
+                }
+            };
+        }
+
+        // Inicia o app
+        initializeButtons();
+
+    </script>
+</body>
+</html>
+
